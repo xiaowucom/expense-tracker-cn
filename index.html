@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="记账本：免费离线记账工具，纯 HTML + CSS + JavaScript，数据只保存在浏览器本地，无账号、无广告、无追踪。">
+  <title>记账本 | 免费离线记账</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 页眉 -->
+    <header class="app-header">
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <span>离线记账 · 数据只在本地</span>
+      </div>
+      <div class="brand-title-wrap">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+          </svg>
+        </div>
+        <h1>记账本</h1>
+      </div>
+      <p class="subtitle">随手记下每一笔花销，看清钱都花在了哪里，月底不再糊涂。</p>
+    </header>
+
+    <!-- 月份切换 -->
+    <nav class="month-nav" aria-label="月份切换">
+      <button type="button" id="prev-month-btn" class="month-nav-btn" aria-label="上个月">‹</button>
+      <span class="month-label" id="month-label">2026年12月</span>
+      <button type="button" id="next-month-btn" class="month-nav-btn" aria-label="下个月">›</button>
+      <button type="button" id="back-current-btn" class="month-today-btn">回到本月</button>
+    </nav>
+
+    <!-- 总览卡片 -->
+    <section class="total-card" aria-label="本月支出总览">
+      <div class="total-card-decoration" aria-hidden="true"></div>
+      <div class="total-header">
+        <div class="total-title-group">
+          <span class="total-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </span>
+          <span class="total-label">本月支出</span>
+        </div>
+        <div class="live-status-pill">
+          <span class="status-dot"></span>
+          <span>本地保存</span>
+        </div>
+      </div>
+
+      <div class="total-amount-display">
+        <span class="total-currency-sign">¥</span>
+        <h2 class="total-amount" id="total-amount">0.00</h2>
+      </div>
+
+      <!-- 预算进度 -->
+      <div class="budget-block">
+        <div class="budget-row">
+          <span class="budget-text" id="budget-text">未设置本月预算</span>
+          <button type="button" id="budget-edit-btn" class="budget-edit-btn">设置预算</button>
+        </div>
+        <div class="budget-form" id="budget-form" style="display: none;">
+          <input type="number" id="budget-input" placeholder="输入本月预算（元）" min="1" step="0.01" inputmode="decimal">
+          <button type="button" id="budget-save-btn" class="btn btn-small">保存</button>
+          <button type="button" id="budget-clear-btn" class="btn btn-ghost btn-small">清除预算</button>
+        </div>
+        <div class="budget-bar" id="budget-bar" style="display: none;">
+          <div class="budget-bar-fill" id="budget-bar-fill"></div>
+        </div>
+        <div class="budget-warn" id="budget-warn" style="display: none;">已超出本月预算，请注意开支。</div>
+      </div>
+
+      <div class="total-footer">
+        <div class="total-stat-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+          </svg>
+          <span id="stat-count">0 笔</span>
+        </div>
+        <div class="total-stat-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="current-date-label">全部</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分类统计 -->
+    <section class="card stats-card" aria-label="分类统计">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">分类统计</h2>
+          <p class="card-desc">看看这个月钱主要花在哪些地方。</p>
+        </div>
+      </div>
+      <div id="stats-empty" class="stats-empty">本月还没有支出，记一笔后这里会显示分类占比。</div>
+      <div id="stats-body" style="display: none;">
+        <canvas id="category-chart" height="180" aria-label="分类支出柱状图"></canvas>
+        <ul class="stats-list" id="stats-list"></ul>
+      </div>
+    </section>
+
+    <!-- 记账表单 -->
+    <section class="card form-card" aria-label="记一笔">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="form-title">记一笔</h2>
+          <p class="card-desc">填好下面几项，一秒记一笔。</p>
+        </div>
+        <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-small" style="display: none;">取消编辑</button>
+      </div>
+
+      <div id="error-message" class="error-banner" role="alert" style="display: none;">
+        <svg class="error-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="error-text">请填写有效的支出名称。</span>
+      </div>
+
+      <form id="expense-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="expense-name">
+              <span>支出名称</span>
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                </svg>
+              </span>
+              <input type="text" id="expense-name" placeholder="例如：午饭" autocomplete="off" maxlength="50">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expense-amount">
+              <span>金额（元）</span>
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-icon yuan-icon">¥</span>
+              <input type="number" id="expense-amount" placeholder="例如：25" min="0.01" max="99999999" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expense-category">
+              <span>分类</span>
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper select-wrapper">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                  <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                </svg>
+              </span>
+              <select id="expense-category">
+                <option value="餐饮">餐饮</option>
+                <option value="交通">交通</option>
+                <option value="购物">购物</option>
+                <option value="学习">学习</option>
+                <option value="娱乐">娱乐</option>
+                <option value="住房">住房</option>
+                <option value="医疗">医疗</option>
+                <option value="其他">其他</option>
+              </select>
+              <span class="select-chevron">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="expense-date" class="label-with-action">
+              <span>日期 <span class="required">*</span></span>
+              <button type="button" id="today-shortcut-btn" class="shortcut-btn" title="把日期设为今天">今天</button>
+            </label>
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+              <input type="date" id="expense-date">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="add-expense-btn" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span id="submit-btn-text">记一笔</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- 明细 -->
+    <section class="card list-card" aria-label="支出明细">
+      <div class="list-header">
+        <div>
+          <h2 class="card-title">支出明细</h2>
+          <p class="card-desc">本月所有记账都在这里。</p>
+        </div>
+        <span class="item-count" id="item-count">0 条</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="input-wrapper search-wrapper">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="search" id="search-input" placeholder="搜索支出名称…" autocomplete="off">
+        </div>
+        <div class="input-wrapper select-wrapper filter-select">
+          <select id="filter-category" aria-label="按分类筛选">
+            <option value="">全部分类</option>
+            <option value="餐饮">餐饮</option>
+            <option value="交通">交通</option>
+            <option value="购物">购物</option>
+            <option value="学习">学习</option>
+            <option value="娱乐">娱乐</option>
+            <option value="住房">住房</option>
+            <option value="医疗">医疗</option>
+            <option value="其他">其他</option>
+          </select>
+          <span class="select-chevron">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-illustration">
+          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <h3>本月还没有记账</h3>
+        <p>在上面填一笔，或者先载入示例数据看看效果。</p>
+        <button type="button" id="load-sample-btn" class="btn btn-secondary">载入示例数据</button>
+      </div>
+
+      <div id="table-container" class="table-container" style="display: none;">
+        <table class="expense-table">
+          <thead>
+            <tr>
+              <th>名称</th>
+              <th>分类</th>
+              <th>日期</th>
+              <th class="text-right">金额</th>
+              <th class="text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="expense-list"></tbody>
+        </table>
+      </div>
+
+      <div class="data-toolbar">
+        <button type="button" id="export-csv-btn" class="btn btn-ghost btn-small">导出 CSV</button>
+        <button type="button" id="export-json-btn" class="btn btn-ghost btn-small">备份 JSON</button>
+        <button type="button" id="import-json-btn" class="btn btn-ghost btn-small">导入备份</button>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+        <button type="button" id="clear-all-btn" class="btn btn-danger-ghost btn-small">清空本月</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="app-footer">
+      <p>纯 <strong>HTML + CSS + JavaScript</strong>，无后端、无账号、无广告。</p>
+      <p class="storage-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        数据自动保存在本机浏览器，不会上传到任何服务器。
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
